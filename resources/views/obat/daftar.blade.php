@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -12,24 +13,26 @@
     $batasHari = now()->addDays(60);
 
     $menipis = $obat->filter(fn ($o) =>
-        ($o->batas_min ?? 0) > 0 && $o->stok <$o->batas_min
+        ($o->batas_min ?? 0) > 0 && $o->stok < $o->batas_min
     );
 
     $sudahExp = $obat->filter(fn ($o) =>
-        $o->kedaluwarsa && \Carbon\Carbon::parse($o->kedaluwarsa)->isPast()
+        $o->kedaluwarsa &&
+        \Carbon\Carbon::parse($o->kedaluwarsa)->isPast()
     );
 
     $hampirExp = $obat->filter(fn ($o) =>
-        $o->kedaluwarsa && \Carbon\Carbon::parse($o->kedaluwarsa)->isFuture() &&
+        $o->kedaluwarsa &&
+        \Carbon\Carbon::parse($o->kedaluwarsa)->isFuture() &&
         \Carbon\Carbon::parse($o->kedaluwarsa)->lte($batasHari)
     );
 
-    $terdekat =$hampirExp
+    $terdekat = $hampirExp
         ->map(fn ($o) => \Carbon\Carbon::parse($o->kedaluwarsa))
         ->sort()
         ->first();
 
-    $jumlahNotif =$menipis->count() + $hampirExp->count() +$sudahExp->count();
+    $jumlahNotif = $menipis->count() + $hampirExp->count() + $sudahExp->count();
 
     $grupSediaan = [
         'Tablet & Kapsul' => ['tablet', 'kapsul', 'tablet salut selaput'],
@@ -41,8 +44,8 @@
     $cariGrup = function ($sediaan) use ($grupSediaan) {
         $s = strtolower(trim($sediaan ?? ''));
 
-        foreach ($grupSediaan as $nama =>$daftar) {
-            if (in_array($s,$daftar)) {
+        foreach ($grupSediaan as $nama => $daftar) {
+            if (in_array($s, $daftar)) {
                 return $nama;
             }
         }
@@ -112,7 +115,7 @@
                 <div style="padding:12px 16px;margin-bottom:15px;background:#fee2e2;color:#991b1b;border-radius:8px;">
                     <strong>Data belum berhasil disimpan:</strong>
                     <ul>
-                        @foreach ($errors->all() as$error)
+                        @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
                     </ul>
@@ -212,16 +215,16 @@
                         Semua Obat <span>{{ $obat->count() }}</span>
                     </button>
 
-                    @foreach ($grupSediaan as $namaGrup =>$daftar)
+                    @foreach ($grupSediaan as $namaGrup => $daftar)
                         @php
-                            $jml =$obat->filter(
-                                fn ($o) =>$cariGrup($o->sediaan) ===$namaGrup
+                            $jml = $obat->filter(
+                                fn ($o) => $cariGrup($o->sediaan) === $namaGrup
                             )->count();
                         @endphp
 
                         <button type="button" class="category-tab"
                                 onclick="filterTab(@js(strtolower($namaGrup)), this)">
-                            {{ $namaGrup }} <span>{{$jml }}</span>
+                            {{ $namaGrup }} <span>{{ $jml }}</span>
                         </button>
                     @endforeach
                 </div>
@@ -238,21 +241,21 @@
 
                     <select id="filterSediaan" onchange="filterTabel()">
                         <option value="">Sediaan: Semua</option>
-                        @foreach ($obat->pluck('sediaan')->filter()->unique() as$jenis)
+                        @foreach ($obat->pluck('sediaan')->filter()->unique() as $jenis)
                             <option value="{{ $jenis }}">{{ $jenis }}</option>
                         @endforeach
                     </select>
 
                     <select id="filterKategori" onchange="filterTabel()">
                         <option value="">Golongan: Semua</option>
-                        @foreach ($obat->pluck('kategori_obat')->filter()->unique() as$kategori)
+                        @foreach ($obat->pluck('kategori_obat')->filter()->unique() as $kategori)
                             <option value="{{ $kategori }}">{{ $kategori }}</option>
                         @endforeach
                     </select>
 
                     <select id="filterPabrikan" onchange="filterTabel()">
                         <option value="">Pabrikan: Semua</option>
-                        @foreach ($obat->pluck('pabrikan')->filter()->unique() as$pabrikan)
+                        @foreach ($obat->pluck('pabrikan')->filter()->unique() as $pabrikan)
                             <option value="{{ $pabrikan }}">{{ $pabrikan }}</option>
                         @endforeach
                     </select>
@@ -278,19 +281,20 @@
                         </thead>
 
                         <tbody>
-                            @forelse ($obat as$item)
+                            @forelse ($obat as $item)
                                 @php
                                     $rendah = ($item->batas_min ?? 0) > 0
-                                        && $item->stok <$item->batas_min;
+                                        && $item->stok < $item->batas_min;
 
-                                    $exp =$item->kedaluwarsa
+                                    $exp = $item->kedaluwarsa
                                         ? \Carbon\Carbon::parse($item->kedaluwarsa)
                                         : null;
 
-                                    $expired =$exp && $exp->isPast();$segera = $exp &&$exp->isFuture()
+                                    $expired = $exp && $exp->isPast();
+                                    $segera = $exp && $exp->isFuture()
                                         && $exp->lte($batasHari);
 
-                                    $kelas = ($expired \vert{}\vert{}$segera)
+                                    $kelas = ($expired || $segera)
                                         ? 'row-danger'
                                         : ($rendah ? 'row-warn' : '');
                                 @endphp
@@ -333,7 +337,7 @@
 
                                     <td>{{ $item->batas_min ?? 0 }}</td>
 
-                                    <td class="{{ ($expired \vert{}\vert{}$segera) ? 'exp-soon' : '' }}">
+                                    <td class="{{ ($expired || $segera) ? 'exp-soon' : '' }}">
                                         {{ $exp ? $exp->format('m/Y') : '—' }}
                                         @if ($expired)
                                             <small>(Kedaluwarsa)</small>
@@ -468,4 +472,462 @@
                 <div class="form-group">
                     <label for="satuan">Satuan</label>
                     <input type="text" id="satuan" name="satuan"
-                           placeholder="
+                           placeholder="Contoh: Strip (10 tab)">
+                </div>
+                <div class="form-group">
+                    <label for="lokasi_rak">Lokasi Rak</label>
+                    <input type="text" id="lokasi_rak" name="lokasi_rak"
+                           placeholder="Contoh: Rak A-02">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="batas_min">Batas Minimum Stok</label>
+                    <input type="number" id="batas_min" name="batas_min"
+                           placeholder="Contoh: 50" min="0" value="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="kedaluwarsa">Tanggal Kedaluwarsa</label>
+                    <input type="date" id="kedaluwarsa" name="kedaluwarsa">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="harga">Harga</label>
+                <input type="number" id="harga" name="harga"
+                       placeholder="Contoh: 5000" min="0" required>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-batal" onclick="tutupModal()">Batal</button>
+                <button type="submit" class="btn-simpan">Simpan Obat</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL EDIT OBAT -->
+<div class="modal-overlay" id="modalEdit">
+    <div class="modal-box">
+        <div class="modal-header">
+            <div>
+                <h2>Edit Obat</h2>
+                <p>Ubah informasi obat di katalog farmasi.</p>
+            </div>
+            <button type="button" class="modal-close" onclick="tutupModalEdit()">&times;</button>
+        </div>
+
+        <form id="formEdit" action="" method="POST">
+            @csrf
+            @method('PUT')
+
+            <div class="form-group">
+                <label for="edit_nama_obat">Nama Obat & Dosis</label>
+                <input type="text" id="edit_nama_obat" name="nama_obat" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="edit_kategori_obat">Golongan / Kategori</label>
+                    <select id="edit_kategori_obat" name="kategori_obat" required>
+                        <option value="Analgesik">Analgesik</option>
+                        <option value="Antibiotik">Antibiotik</option>
+                        <option value="Vitamin">Vitamin</option>
+                        <option value="Antipiretik">Antipiretik</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="edit_sediaan">Sediaan</label>
+                    <input type="text" id="edit_sediaan" name="sediaan" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="edit_pabrikan">Pabrikan</label>
+                    <input type="text" id="edit_pabrikan" name="pabrikan" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit_stok">Stok Sisa</label>
+                    <input type="number" id="edit_stok" name="stok" min="0" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="edit_satuan">Satuan</label>
+                    <input type="text" id="edit_satuan" name="satuan">
+                </div>
+                <div class="form-group">
+                    <label for="edit_lokasi_rak">Lokasi Rak</label>
+                    <input type="text" id="edit_lokasi_rak" name="lokasi_rak">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="edit_batas_min">Batas Minimum Stok</label>
+                    <input type="number" id="edit_batas_min" name="batas_min" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit_kedaluwarsa">Tanggal Kedaluwarsa</label>
+                    <input type="date" id="edit_kedaluwarsa" name="kedaluwarsa">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="edit_harga">Harga</label>
+                <input type="number" id="edit_harga" name="harga" min="0" required>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-batal" onclick="tutupModalEdit()">Batal</button>
+                <button type="submit" class="btn-simpan">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL RESEP -->
+<div class="modal-overlay" id="modalResep">
+    <div class="modal-box">
+        <div class="modal-header">
+            <div>
+                <h2>Buat Resep Masuk</h2>
+                <p>Catat resep pasien yang diterima bagian farmasi.</p>
+            </div>
+            <button type="button" class="modal-close" onclick="tutupModalResep()">&times;</button>
+        </div>
+
+        <form id="formResep" action="{{ route('resep.simpan') }}" method="POST">
+            @csrf
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Nama Pasien</label>
+                    <input type="text" name="nama_pasien" placeholder="Masukkan nama pasien" required>
+                </div>
+                <div class="form-group">
+                    <label>Nomor Rekam Medis</label>
+                    <input type="text" name="no_rm" placeholder="Contoh: RM-001" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Nama Dokter</label>
+                    <input type="text" name="nama_dokter" placeholder="Masukkan nama dokter" required>
+                </div>
+                <div class="form-group">
+                    <label>Tanggal Resep</label>
+                    <input type="date" name="tanggal_resep" value="{{ now()->toDateString() }}" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Daftar Obat</label>
+
+                <div id="daftarObatResep">
+                    <div class="form-row resep-obat-row">
+                        <div class="form-group">
+                            <select name="obat_id[]" required>
+                                <option value="">Pilih obat</option>
+                                @foreach ($obat as $item)
+                                    <option value="{{ $item->id_obat }}">{{ $item->nama_obat }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <input type="number" name="jumlah[]" min="1" placeholder="Jumlah" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" name="aturan_pakai[]" placeholder="Aturan pakai" required>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-batal" onclick="tambahBarisObat()">
+                    + Tambah Obat
+                </button>
+            </div>
+
+            <div class="form-group">
+                <label>Catatan</label>
+                <textarea name="catatan" placeholder="Catatan tambahan (opsional)" rows="3"></textarea>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-batal" onclick="tutupModalResep()">Batal</button>
+                <button type="submit" class="btn-simpan">Simpan Resep</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    let kategoriAktif = 'all';
+    let hanyaMenipis = false;
+
+    const PER_HALAMAN = 7;
+    let halaman = 1;
+
+    function bukaModal() {
+        document.getElementById('modalTambah').style.display = 'flex';
+    }
+
+    function tutupModal() {
+        document.getElementById('modalTambah').style.display = 'none';
+    }
+
+    document.getElementById('modalTambah').addEventListener('click', function(event) {
+        if (event.target === this) tutupModal();
+    });
+
+    const urlUpdate = @js(route('obat.update', ':id'));
+
+    function bukaModalEdit(tombol) {
+        const d = tombol.dataset;
+
+        document.getElementById('formEdit').action =
+            urlUpdate.replace(':id', d.id);
+
+        document.getElementById('edit_nama_obat').value = d.nama;
+        document.getElementById('edit_sediaan').value = d.sediaan;
+        document.getElementById('edit_pabrikan').value = d.pabrikan;
+        document.getElementById('edit_stok').value = d.stok;
+        document.getElementById('edit_harga').value = d.harga;
+        document.getElementById('edit_satuan').value = d.satuan;
+        document.getElementById('edit_lokasi_rak').value = d.rak;
+        document.getElementById('edit_batas_min').value = d.batas;
+        document.getElementById('edit_kedaluwarsa').value = d.exp;
+
+        const pilihKategori = document.getElementById('edit_kategori_obat');
+
+        const sudahAda = Array.from(pilihKategori.options)
+            .some(o => o.value === d.kategori);
+
+        if (d.kategori && !sudahAda) {
+            pilihKategori.add(new Option(d.kategori, d.kategori));
+        }
+
+        pilihKategori.value = d.kategori;
+        document.getElementById('modalEdit').style.display = 'flex';
+    }
+
+    function tutupModalEdit() {
+        document.getElementById('modalEdit').style.display = 'none';
+    }
+
+    document.getElementById('modalEdit').addEventListener('click', function(event) {
+        if (event.target === this) tutupModalEdit();
+    });
+
+    function bukaModalResep() {
+        document.getElementById('modalResep').style.display = 'flex';
+    }
+
+    function tutupModalResep() {
+        document.getElementById('modalResep').style.display = 'none';
+    }
+
+    document.getElementById('modalResep').addEventListener('click', function(event) {
+        if (event.target === this) tutupModalResep();
+    });
+
+    function tambahBarisObat() {
+        const daftar = document.getElementById('daftarObatResep');
+        const baris = document.createElement('div');
+
+        baris.className = 'form-row resep-obat-row';
+
+        baris.innerHTML = `
+            <div class="form-group">
+                <select name="obat_id[]" required>
+                    <option value="">Pilih obat</option>
+                    @foreach ($obat as $item)
+                        <option value="{{ $item->id_obat }}">{{ $item->nama_obat }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="form-group">
+                <input type="number" name="jumlah[]" min="1" placeholder="Jumlah" required>
+            </div>
+            <div class="form-group">
+                <input type="text" name="aturan_pakai[]" placeholder="Aturan pakai" required>
+            </div>
+            <button type="button" class="btn-hapus"
+                    onclick="this.closest('.resep-obat-row').remove()">
+                Hapus
+            </button>
+        `;
+
+        daftar.appendChild(baris);
+    }
+
+    function filterTab(kategori, tombol) {
+        kategoriAktif = kategori.toLowerCase();
+
+        document.querySelectorAll('.category-tab').forEach(tab => {
+            tab.classList.remove('active');
+        });
+
+        tombol.classList.add('active');
+        filterTabel();
+    }
+
+    function lihatMenipis() {
+        hanyaMenipis = true;
+        filterTabel();
+
+        document.getElementById('obatTable').scrollIntoView({
+            behavior: 'smooth'
+        });
+    }
+
+    function filterTabel() {
+        const search = document.getElementById('tableSearch').value.toLowerCase();
+        const sediaan = document.getElementById('filterSediaan').value.toLowerCase();
+        const kategori = document.getElementById('filterKategori').value.toLowerCase();
+        const pabrikan = document.getElementById('filterPabrikan').value.toLowerCase();
+
+        document.querySelectorAll('#obatTable tbody tr[data-sediaan]').forEach(row => {
+            const cocok =
+                row.innerText.toLowerCase().includes(search) &&
+                (!sediaan || row.dataset.sediaan === sediaan) &&
+                (!kategori || row.dataset.kategori === kategori) &&
+                (!pabrikan || row.dataset.pabrikan === pabrikan) &&
+                (kategoriAktif === 'all' || row.dataset.grup === kategoriAktif) &&
+                (!hanyaMenipis || row.dataset.menipis === '1');
+
+            row.dataset.cocok = cocok ? '1' : '0';
+        });
+
+        halaman = 1;
+        renderHalaman();
+    }
+
+    function renderHalaman() {
+        const semua = document.querySelectorAll('#obatTable tbody tr[data-cocok]');
+        const cocok = Array.from(semua).filter(r => r.dataset.cocok === '1');
+
+        const totalHal = Math.max(1, Math.ceil(cocok.length / PER_HALAMAN));
+
+        if (halaman > totalHal) halaman = totalHal;
+
+        const awal = (halaman - 1) * PER_HALAMAN;
+
+        semua.forEach(r => r.style.display = 'none');
+
+        cocok.slice(awal, awal + PER_HALAMAN).forEach(r => {
+            r.style.display = '';
+        });
+
+        const dari = cocok.length ? awal + 1 : 0;
+        const sampai = Math.min(awal + PER_HALAMAN, cocok.length);
+
+        document.getElementById('tableCount').innerText =
+            'Menampilkan ' + dari + ' - ' + sampai +
+            ' dari ' + cocok.length + ' item obat' +
+            (hanyaMenipis ? ' (stok menipis)' : '');
+
+        const pager = document.getElementById('pagination');
+        pager.innerHTML = '';
+
+        const tombol = (label, hal, aktif, nonaktif) => {
+            const b = document.createElement('button');
+
+            b.type = 'button';
+            b.className = 'page-btn' + (aktif ? ' active' : '');
+            b.textContent = label;
+            b.disabled = nonaktif;
+
+            b.onclick = () => {
+                halaman = hal;
+                renderHalaman();
+            };
+
+            pager.appendChild(b);
+        };
+
+        tombol('‹', halaman - 1, false, halaman === 1);
+
+        for (let i = 1; i <= totalHal; i++) {
+            tombol(i, i, i === halaman, false);
+        }
+
+        tombol('›', halaman + 1, false, halaman === totalHal);
+    }
+
+    function terapkanPencarian() {
+        document.getElementById('tableSearch').value =
+            document.getElementById('globalSearch').value;
+
+        filterTabel();
+    }
+
+    document.getElementById('globalSearch').addEventListener('keydown', function(event) {
+        if (event.key === 'Enter') terapkanPencarian();
+    });
+
+    function resetFilter() {
+        document.getElementById('tableSearch').value = '';
+        document.getElementById('globalSearch').value = '';
+        document.getElementById('filterSediaan').value = '';
+        document.getElementById('filterKategori').value = '';
+        document.getElementById('filterPabrikan').value = '';
+
+        kategoriAktif = 'all';
+        hanyaMenipis = false;
+
+        document.querySelectorAll('.category-tab').forEach(tab => {
+            tab.classList.remove('active');
+        });
+
+        document.querySelector('.category-tab').classList.add('active');
+
+        filterTabel();
+    }
+
+    function eksporStok() {
+        const rows = [[
+            'SKU', 'Nama Obat & Golongan', 'Sediaan', 'Pabrikan',
+            'Stok', 'Satuan', 'Lokasi Rak', 'Batas Min', 'Kedaluwarsa'
+        ]];
+
+        document.querySelectorAll('#obatTable tbody tr').forEach(row => {
+            if (row.dataset.cocok !== '1') return;
+
+            const cells = row.querySelectorAll('td');
+            if (cells.length < 10) return;
+
+            rows.push(
+                Array.from(cells).slice(0, 9).map(cell =>
+                    cell.innerText.trim().replace(/\s*\n\s*/g, ' - ')
+                )
+            );
+        });
+
+        const csv = rows.map(row =>
+            row.map(value => '"' + value.replace(/"/g, '""') + '"').join(',')
+        ).join('\n');
+
+        const blob = new Blob(['\uFEFF' + csv], {
+            type: 'text/csv;charset=utf-8;'
+        });
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+
+        link.href = url;
+        link.download = 'laporan-stok-obat.csv';
+        link.click();
+
+        URL.revokeObjectURL(url);
+    }
+
+    filterTabel();
+</script>
+
+</body>
+</html>
