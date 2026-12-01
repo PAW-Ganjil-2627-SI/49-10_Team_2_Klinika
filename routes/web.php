@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Controllers\AuthController;
@@ -5,6 +6,9 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DokterController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\ObatController;
+use App\Http\Controllers\ResepController;
 
 Route::get('/', function () {
     return Auth::check()
@@ -21,12 +25,23 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
+// Akses Dashboard, Modul B (Dokter), & Modul C (Farmasi/Obat)
 Route::middleware(['auth', 'role:admin,staff'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/dokter', [DokterController::class, 'index'])->name('dokter.index');
     Route::get('/dokter/export', [DokterController::class, 'export'])->name('dokter.export');
+
+    // Rute Modul C (Farmasi & Obat)
+    Route::get('/daftarObat', [ObatController::class, 'daftar'])->name('obat.daftar');
+    Route::get('/tambahObat', [ObatController::class, 'tambah'])->name('obat.tambah');
+    Route::post('/simpanObat', [ObatController::class, 'simpan'])->name('obat.simpan');
+    Route::get('/editObat/{id}', [ObatController::class, 'edit'])->name('obat.edit');
+    Route::put('/updateObat/{id}', [ObatController::class, 'update'])->name('obat.update');
+    Route::delete('/hapusObat/{id}', [ObatController::class, 'hapus'])->name('obat.hapus');
+    Route::post('/simpanResep', [ResepController::class, 'simpan'])->name('resep.simpan');
 });
 
+// Akses Ubah Data Master Dokter (Khusus Admin)
 Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/dokter', [DokterController::class, 'store'])->name('dokter.store');
     Route::put('/dokter/{dokter}', [DokterController::class, 'update'])->name('dokter.update');
