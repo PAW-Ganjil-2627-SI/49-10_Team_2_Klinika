@@ -1,30 +1,49 @@
 
 <?php
 
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DokterController;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\ObatController;
 use App\Http\Controllers\ResepController;
 
 Route::get('/', function () {
-    return redirect()->route('obat.daftar');
+    return Auth::check()
+        ? redirect()->route('dashboard')
+        : redirect()->route('login');
 });
 
-Route::get('/tes-koneks', function () {
-    try {
-        DB::connection()->getPdo();
-        return "DB berhasil connect!";
-    } catch (\Exception $e) {
-        return "DB gagal connect: " . $e->getMessage();
-    }
-})->withoutMiddleware('web');
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+    Route::get('/lupa-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
+    Route::post('/lupa-password', [AuthController::class, 'resetPassword'])->name('password.update');
+});
 
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-Route::get('/daftarObat', [ObatController::class, 'daftar'])->name('obat.daftar');
-Route::get('/tambahObat', [ObatController::class, 'tambah'])->name('obat.tambah');
-Route::post('/simpanObat', [ObatController::class, 'simpan'])->name('obat.simpan');
-Route::get('/editObat/{id}', [ObatController::class, 'edit'])->name('obat.edit');
-Route::put('/updateObat/{id}', [ObatController::class, 'update'])->name('obat.update');
-Route::delete('/hapusObat/{id}', [ObatController::class, 'hapus'])->name('obat.hapus');
+// Akses Dashboard, Modul B (Dokter), & Modul C (Farmasi/Obat)
+Route::middleware(['auth', 'role:admin,staff'])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dokter', [DokterController::class, 'index'])->name('dokter.index');
+    Route::get('/dokter/export', [DokterController::class, 'export'])->name('dokter.export');
 
-Route::post('/simpanResep', [ResepController::class, 'simpan'])->name('resep.simpan');
+    // Rute Modul C (Farmasi & Obat)
+    Route::get('/daftarObat', [ObatController::class, 'daftar'])->name('obat.daftar');
+    Route::get('/tambahObat', [ObatController::class, 'tambah'])->name('obat.tambah');
+    Route::post('/simpanObat', [ObatController::class, 'simpan'])->name('obat.simpan');
+    Route::get('/editObat/{id}', [ObatController::class, 'edit'])->name('obat.edit');
+    Route::put('/updateObat/{id}', [ObatController::class, 'update'])->name('obat.update');
+    Route::delete('/hapusObat/{id}', [ObatController::class, 'hapus'])->name('obat.hapus');
+    Route::post('/simpanResep', [ResepController::class, 'simpan'])->name('resep.simpan');
+});
+
+// Akses Ubah Data Master Dokter (Khusus Admin)
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::post('/dokter', [DokterController::class, 'store'])->name('dokter.store');
+    Route::put('/dokter/{dokter}', [DokterController::class, 'update'])->name('dokter.update');
+    Route::delete('/dokter/{dokter}', [DokterController::class, 'destroy'])->name('dokter.destroy');
+});
