@@ -28,9 +28,17 @@ class ObatController extends Controller
             'pabrikan' => 'required',
             'stok' => 'required|integer',
             'harga' => 'required|numeric',
+            'satuan' => 'nullable|string',
+            'lokasi_rak' => 'nullable|string',
+            'batas_min' => 'nullable|integer|min:0',
+            'kedaluwarsa' => 'nullable|date',
         ]);
 
-        Obat::create($request->all());
+        Obat::create($request->only([
+            'nama_obat', 'kategori_obat', 'sediaan', 'pabrikan',
+            'stok', 'harga', 'satuan', 'lokasi_rak',
+            'batas_min', 'kedaluwarsa'
+        ]));
 
         return redirect()->route('obat.daftar')
             ->with('success', 'Data obat berhasil ditambahkan!');
@@ -43,27 +51,27 @@ class ObatController extends Controller
         return view('obat.edit', compact('obat'));
     }
 
-
     public function update(Request $request, $id)
     {
-            $request->validate([
+        $request->validate([
             'nama_obat' => 'required',
             'kategori_obat' => 'required',
             'sediaan' => 'required',
             'pabrikan' => 'required',
             'stok' => 'required|integer',
             'harga' => 'required|numeric',
+            'satuan' => 'nullable|string',
+            'lokasi_rak' => 'nullable|string',
+            'batas_min' => 'nullable|integer|min:0',
+            'kedaluwarsa' => 'nullable|date',
         ]);
 
         $obat = Obat::findOrFail($id);
 
         $obat->update($request->only([
-            'nama_obat',
-            'kategori_obat',
-            'sediaan',
-            'pabrikan',
-            'stok',
-            'harga'
+            'nama_obat', 'kategori_obat', 'sediaan', 'pabrikan',
+            'stok', 'harga', 'satuan', 'lokasi_rak',
+            'batas_min', 'kedaluwarsa'
         ]));
 
         return redirect()->route('obat.daftar')
@@ -73,12 +81,9 @@ class ObatController extends Controller
     public function hapus($id)
     {
         $obat = Obat::findOrFail($id);
-
         $obat->delete();
 
         return redirect()->route('obat.daftar')
             ->with('success', 'Data obat berhasil dihapus!');
     }
-
-
 }

@@ -7,7 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 class Obat extends Model
 {
     protected $table = 'obat';
+
     protected $primaryKey = 'id_obat';
+
     public $timestamps = false;
 
     protected $fillable = [
@@ -16,6 +18,10 @@ class Obat extends Model
         'sediaan',
         'pabrikan',
         'stok',
-        'harga'
+        'harga',
+        'satuan',
+        'lokasi_rak',
+        'batas_min',
+        'kedaluwarsa',
     ];
 }
