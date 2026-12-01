@@ -13,10 +13,11 @@ return new class extends Migration
     {
         Schema::create('dokters', function (Blueprint $table) {
             $table->id();
-            $table->string('nama');
-            $table->string('nomor_sip');
+            $table->string('nama_dokter');
+            $table->string('nomor_sip')->unique();
             $table->string('spesialisasi');
-            $table->string('kontak');
+            $table->string('kontak', 25);
+            $table->enum('status', ['Praktik', 'Cuti'])->default('Praktik');
             $table->timestamps();
         });
     }

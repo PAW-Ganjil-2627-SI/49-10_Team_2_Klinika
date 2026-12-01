@@ -10,11 +10,13 @@ class RoleMiddleware
 {
     public function handle(Request $request, Closure $next, ...$roles): Response
     {
-        $user = $request->user();
-
-        if ($user && in_array($user->role, $roles, true)) {
-            return $next($request);    
+        if (! $request->user()) {
+            return redirect()->route('login');
         }
-        abort(403, 'Akses ditolak. Anda tidak memiliki izin.');
+        if (! empty($roles) && ! in_array($request->user()->role, $roles)) {
+            abort(403, 'Anda tidak memiliki izin mengakses modul ini.');
+        }
+
+        return $next($request);
     }
 }
