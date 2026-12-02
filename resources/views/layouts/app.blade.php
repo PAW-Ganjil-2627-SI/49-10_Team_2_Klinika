@@ -307,7 +307,7 @@
                 <i class="bi bi-heart-pulse"></i>
                 <span>Dokter & Medis</span>
             </a>
-            <a href="#" class="sidebar-link" title="Modul Individu C">
+            <a href="{{ route('obat.daftar') }}" class="sidebar-link" title="Modul Individu C">
                 <i class="bi bi-capsule"></i>
                 <span>Farmasi & Obat</span>
             </a>
