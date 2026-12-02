@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -66,12 +65,18 @@
         </div>
 
         <nav class="sidebar-menu">
-            <a href="#" class="menu-item">▦ &nbsp; Dashboard</a>
-            <a href="#" class="menu-item">♙ &nbsp; Pasien</a>
-            <a href="#" class="menu-item">⚕ &nbsp; Dokter & Medis</a>
-            <a href="#" class="menu-item active">▣ &nbsp; Farmasi & Obat</a>
-            <a href="#" class="menu-item">♧ &nbsp; Ruang Poli</a>
-            <a href="#" class="menu-item menu-logout">⎋ &nbsp; Log Out</a>
+            <a href="{{ Route::has('dashboard') ? route('dashboard') : url('/dashboard') }}" class="menu-item">▦ &nbsp; Dashboard</a>
+            <a href="{{ Route::has('pasien.index') ? route('pasien.index') : '#' }}" class="menu-item">♙ &nbsp; Pasien</a>
+            <a href="{{ Route::has('dokter.index') ? route('dokter.index') : url('/dokter') }}" class="menu-item">⚕ &nbsp; Dokter & Medis</a>
+            <a href="{{ route('obat.daftar') }}" class="menu-item active">▣ &nbsp; Farmasi & Obat</a>
+            <a href="{{ Route::has('poli.index') ? route('poli.index') : '#' }}" class="menu-item">♧ &nbsp; Ruang Poli</a>
+
+            <form action="{{ route('logout') }}" method="POST" style="margin-top: auto;">
+                @csrf
+                <button type="submit" class="menu-item menu-logout" style="width:100%; background:none; border:none; text-align:left; cursor:pointer; font:inherit;">
+                    ⎋ &nbsp; Log Out
+                </button>
+            </form>
         </nav>
     </aside>
 
