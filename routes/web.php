@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\ObatController;
 use App\Http\Controllers\ResepController;
+use App\Http\Controllers\PatientController;
 
 Route::get('/', function () {
     return Auth::check()
@@ -24,6 +25,12 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+//modul a
+Route::delete('/patients/reset', [PatientController::class, 'reset'])
+    ->name('patients.reset');
+Route::resource('patients', PatientController::class)
+    ->except(['create', 'show']);
 
 // Akses Dashboard, Modul B (Dokter), & Modul C (Farmasi/Obat)
 Route::middleware(['auth', 'role:admin,staff'])->group(function () {

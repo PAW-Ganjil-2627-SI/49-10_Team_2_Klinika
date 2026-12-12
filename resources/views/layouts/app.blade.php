@@ -299,7 +299,7 @@
                 <i class="bi bi-grid-fill"></i>
                 <span>Dashboard</span>
             </a>
-            <a href="#" class="sidebar-link" title="Modul Individu A">
+            <a href="{{ route('patients.index') }}" class="sidebar-link" title="Modul Individu A">
                 <i class="bi bi-people"></i>
                 <span>Pasien</span>
             </a>
