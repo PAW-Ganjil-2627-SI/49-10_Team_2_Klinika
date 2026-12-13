@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\ObatController;
 use App\Http\Controllers\ResepController;
 use App\Http\Controllers\PatientController;
+use App\models\Patient;
+
 
 Route::get('/', function () {
     return Auth::check()
@@ -54,3 +56,5 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::put('/dokter/{dokter}', [DokterController::class, 'update'])->name('dokter.update');
     Route::delete('/dokter/{dokter}', [DokterController::class, 'destroy'])->name('dokter.destroy');
 });
+
+Route::get('/api/patients', function () { return \App\Models\patient::all(); });
