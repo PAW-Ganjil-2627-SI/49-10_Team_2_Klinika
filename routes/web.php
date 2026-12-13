@@ -54,3 +54,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::put('/dokter/{dokter}', [DokterController::class, 'update'])->name('dokter.update');
     Route::delete('/dokter/{dokter}', [DokterController::class, 'destroy'])->name('dokter.destroy');
 });
+
+Route::get('/api/obat', function () {
+    return \App\Models\Obat::all();
+});
