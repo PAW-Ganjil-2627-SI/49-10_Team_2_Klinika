@@ -307,9 +307,10 @@
                 <i class="bi bi-heart-pulse"></i>
                 <span>Dokter & Medis</span>
             </a>
-            <a href="{{ route('obat.daftar') }}" class="sidebar-link" title="Modul Individu C">
+            <a href="{{ route('obat.daftar') }}" class="sidebar-link {{ request()->routeIs('obat.*') ? 'active' : '' }}" title="Modul Individu C">
                 <i class="bi bi-capsule"></i>
                 <span>Farmasi & Obat</span>
+            </a>
             </a>
             <a href="#" class="sidebar-link" title="Modul Individu D">
                 <i class="bi bi-hospital"></i>
