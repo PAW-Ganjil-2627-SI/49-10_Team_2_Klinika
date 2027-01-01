@@ -12,6 +12,7 @@ use App\Http\Controllers\ResepController;
 use App\Http\Controllers\PatientController;
 use App\models\Patient;
 use App\models\Obat;
+use App\Http\Controllers\RuangPoliController;
 
 
 Route::get('/', function () {
@@ -64,4 +65,8 @@ Route::get('/api/patients', function () {
 
 Route::get('/api/obat', function () {
     return \App\Models\Obat::all();
+});
+
+Route::middleware('auth')->group(function () {
+    Route::resource('ruang-poli', RuangPoliController::class)->except('show');
 });
